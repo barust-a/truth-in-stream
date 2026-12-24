@@ -104,17 +104,18 @@ func (stubVotingStore) LookupVotingRecords(context.Context, string, string, time
 func TestBuildRouterWebSearchKeyOptional(t *testing.T) {
 	political := config.Political{Enabled: true, RouterMinResults: 1}
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	officialStats := buildOfficialStats(logger)
 
 	t.Run("missing key degrades to the keyless packs", func(t *testing.T) {
 		t.Setenv("WEBSEARCH_API_KEY", "")
-		if _, err := buildRouter(political, stubVotingStore{}, logger); err != nil {
+		if _, err := buildRouter(political, officialStats, stubVotingStore{}, logger); err != nil {
 			t.Fatalf("buildRouter without a web-search key should degrade, not fail: %v", err)
 		}
 	})
 
 	t.Run("set key wires the web pack", func(t *testing.T) {
 		t.Setenv("WEBSEARCH_API_KEY", "test-token")
-		if _, err := buildRouter(political, stubVotingStore{}, logger); err != nil {
+		if _, err := buildRouter(political, officialStats, stubVotingStore{}, logger); err != nil {
 			t.Fatalf("buildRouter: %v", err)
 		}
 	})
@@ -122,7 +123,7 @@ func TestBuildRouterWebSearchKeyOptional(t *testing.T) {
 	t.Run("set key with malformed tuning fails fast", func(t *testing.T) {
 		t.Setenv("WEBSEARCH_API_KEY", "test-token")
 		t.Setenv("WEBSEARCH_TIMEOUT", "not-a-duration")
-		if _, err := buildRouter(political, stubVotingStore{}, logger); err == nil {
+		if _, err := buildRouter(political, officialStats, stubVotingStore{}, logger); err == nil {
 			t.Fatal("a malformed WEBSEARCH_TIMEOUT should fail fast")
 		}
 	})
