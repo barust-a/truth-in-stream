@@ -8,7 +8,7 @@ import numpy as np
 import sherpa_onnx
 
 from transcriber.audio import AudioSpan, sample_count, silence
-from transcriber.endless_speech import is_too_long, quietest_cut_position
+from transcriber.endless_speech import end_of_caption, is_too_long
 
 # Leaves the voice detector time to notice a last word, then the pause after it.
 SILENCE_ENDING_THE_STREAM_SECONDS = 2
@@ -53,7 +53,7 @@ class UtteranceSplitter:
         if just_paused:
             return self._cut_at(len(self._audio_since_last_cut.samples))
         if self._is_speaking and is_too_long(self._audio_since_last_cut):
-            return self._cut_at(quietest_cut_position(self._audio_since_last_cut))
+            return self._cut_at(end_of_caption(self._audio_since_last_cut))
         if not self._is_speaking:
             self._forget_old_silence()
         return None

@@ -18,7 +18,7 @@ One WebSocket connection is one session. Audio goes through four steps:
 
     audio -> UtteranceSplitter   cuts at the pauses (Silero)
           -> SpeakerSeparator    cuts where the voice changes (pyannote)
-          -> SpeechRecognizer    writes the words (Parakeet)
+          -> SpeechRecognizer    writes the words, 5 s at a time (Parakeet)
           -> KnownVoices         says which speaker it was (WeSpeaker)
           -> captions
 
@@ -56,15 +56,18 @@ backend already talks to its transcriber over a WebSocket.
 
 ## Limits
 
-- Measured on read speech, not on heated debates. Two people talking at the same
-  time are not transcribed separately.
+- On 16 minutes of the 2022 Macron - Le Pen debate, 13 % of the words differ from
+  YouTube's automatic subtitles, themselves imperfect. Two people talking at the
+  same time are not transcribed separately.
 - Nearly inaudible speech is taken for silence.
 - A new speaker whose first reply lasts under 1.5 s stays without a label until
   they speak longer: so short, a known voice often sounds like a new one.
   As with AssemblyAI, the backend attaches words without a label to the
   neighbouring speaker.
-- The language is detected, not imposed: a very short extract, or a draft, may
-  come out in English.
+- The language is detected, not imposed, and the model drifts into English in long
+  extracts. So it hears 5 s at a time at most: on the same debate, captions holding
+  English words went from 50 % of the speaking time to 6 %. A very short extract, or
+  a draft, may still come out in English.
 
 ## Test it
 
