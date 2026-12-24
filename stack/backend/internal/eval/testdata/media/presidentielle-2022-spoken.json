@@ -1,0 +1,160 @@
+{
+  "_about": "Sentences of the debate as spoken, quoted from the official transcript (vie-publique.fr, speech 285127). statement_id names the statement of presidentielle-2022.json the sentence voices, empty for a sentence the media did not check.",
+  "sentences": [
+    {
+      "statement_id": "inflation-croissance",
+      "speaker": "Marine Le Pen",
+      "text": "Donc il y a un point de différence, et donc ça s'appliquera."
+    },
+    {
+      "statement_id": "vote-bouclier-energetique",
+      "speaker": "Emmanuel Macron",
+      "text": "parce que vous avez voté contre ce bouclier énergétique."
+    },
+    {
+      "statement_id": "pouvoir-achat-hausse",
+      "speaker": "Emmanuel Macron",
+      "text": "sous ce quinquennat le pouvoir d'achat, en particulier de tous les Français."
+    },
+    {
+      "statement_id": "tva-energie",
+      "speaker": "Marine Le Pen",
+      "text": "la tva sur l'énergie, l'ensemble de l'énergie de 20 à 5,5 %."
+    },
+    {
+      "statement_id": "400000-pauvres",
+      "speaker": "Marine Le Pen",
+      "text": "400 milles pauvres supplémentaires sous votre quinquennat."
+    },
+    {
+      "statement_id": "chomage-jamais-baisse",
+      "speaker": "Marine Le Pen",
+      "text": "vous n'avez pas particulièrement fait baisser les chiffres du chômage."
+    },
+    {
+      "statement_id": "emplois-retrouves",
+      "speaker": "Emmanuel Macron",
+      "text": "1 million 200 000 Françaises et Français qui ont retrouvé un travail."
+    },
+    {
+      "statement_id": "emplois-industriels",
+      "speaker": "Marine Le Pen",
+      "text": "14 500, pardon, emplois industriels perdus sous votre quinquennat."
+    },
+    {
+      "statement_id": "indexation-retraites",
+      "speaker": "Marine Le Pen",
+      "text": "l'indexation des retraites qui n'a pas été"
+    },
+    {
+      "statement_id": "positions-ukraine",
+      "speaker": "Emmanuel Macron",
+      "text": "je prends note des positions de Madame Le Pen qui ne correspondent pas aux positions que votre parti"
+    },
+    {
+      "statement_id": "pret-banque-russe",
+      "speaker": "Emmanuel Macron",
+      "text": "vous avez contracté un prêt en 2015 auprès d'une banque russe."
+    },
+    {
+      "statement_id": "embargo-petrole-russe",
+      "speaker": "Marine Le Pen",
+      "text": "le blocage de l'importation du gaz et du pétrole russe."
+    },
+    {
+      "statement_id": "annexion-crimee",
+      "speaker": "Emmanuel Macron",
+      "text": "à reconnaître le résultat de l'annexion de la Crimée."
+    },
+    {
+      "statement_id": "dette-600-milliards",
+      "speaker": "Marine Le Pen",
+      "text": "600 milliards d'euros de dette supplémentaire en cinq ans dont deux tiers n'ont rien à voir avec le covid."
+    },
+    {
+      "statement_id": "taxe-carbone",
+      "speaker": "Marine Le Pen",
+      "text": "le choix de mettre en place la taxe carbone qui a aggravé le prix de l'essence."
+    },
+    {
+      "statement_id": "travailleurs-detaches",
+      "speaker": "Emmanuel Macron",
+      "text": "Il y a environ 500 000 tâches qui correspond environ à 50 000 travailleurs détachés."
+    },
+    {
+      "statement_id": "voile-seul-pays",
+      "speaker": "Emmanuel Macron",
+      "text": "Vous voulez faire de la France le premier pays au monde qui interdirait le voile sur la voie publique."
+    },
+    {
+      "statement_id": "rythme-emissions",
+      "speaker": "Emmanuel Macron",
+      "text": "On a doublé le rythme de réduction de gaz à effet de serre durant ce quinquennat"
+    },
+    {
+      "statement_id": "libre-echange-emissions",
+      "speaker": "Marine Le Pen",
+      "text": "c'est le modèle économique fondé sur le libre échange qui est responsable d'une grande partie de l'émission"
+    },
+    {
+      "statement_id": "climatosceptique",
+      "speaker": "Emmanuel Macron",
+      "text": "Vous êtes climatosceptique."
+    },
+    {
+      "statement_id": "soignants-licencies",
+      "speaker": "Marine Le Pen",
+      "text": "vous avez en effet licencié 15 000 soignants"
+    },
+    {
+      "statement_id": "",
+      "speaker": "Marine Le Pen",
+      "text": "les chômeurs A, B, C étaient 5,5 millions quand vous avez été élus. Ils sont 5,4 millions."
+    },
+    {
+      "statement_id": "",
+      "speaker": "Marine Le Pen",
+      "text": "la retraite à 65 ans c'est une injustice absolument insupportable, M. Macron."
+    },
+    {
+      "statement_id": "",
+      "speaker": "Marine Le Pen",
+      "text": "il y a 9 millions 800 000 pauvres au moment où nous nous parlons."
+    },
+    {
+      "statement_id": "",
+      "speaker": "Marine Le Pen",
+      "text": "Vous avez envisagé de fermer 14 réacteurs nucléaires."
+    },
+    {
+      "statement_id": "",
+      "speaker": "Marine Le Pen",
+      "text": "le choix d'une énergie décarbonée qu'est le nucléaire."
+    },
+    {
+      "statement_id": "",
+      "speaker": "Marine Le Pen",
+      "text": "vous avez fait le choix de l'éolien, des éoliennes, pardon et du solaire."
+    },
+    {
+      "statement_id": "",
+      "speaker": "Emmanuel Macron",
+      "text": "baissé le chômage qui est passé de 9,6 à 7,4 %."
+    },
+    {
+      "statement_id": "",
+      "speaker": "Emmanuel Macron",
+      "text": "Les 600 milliards d'euros de dettes, c'est 200 milliards de la partie de l'État"
+    },
+    {
+      "statement_id": "",
+      "speaker": "Emmanuel Macron",
+      "text": "Personne n'a jamais compté les catégories B et C"
+    },
+    {
+      "statement_id": "",
+      "speaker": "Emmanuel Macron",
+      "text": "je propose 50 000 postes d'infirmiers-infirmières, aide-soignants, aide-soignantes."
+    }
+  ]
+}
