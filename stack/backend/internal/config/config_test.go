@@ -96,6 +96,11 @@ func TestLoadTranscription(t *testing.T) {
 			want: Transcription{APIKey: "k", Model: "u3-rt", MaxSpeakers: 3},
 		},
 		{
+			name: "local transcriber needs no api key",
+			env:  map[string]string{"TRANSCRIPTION_API_KEY": "", "TRANSCRIPTION_LOCAL_URL": "ws://transcriber:8090", "TRANSCRIPTION_MAX_SPEAKERS": "3"},
+			want: Transcription{LocalURL: "ws://transcriber:8090", Model: "parakeet-tdt-0.6b-v3", MaxSpeakers: 3},
+		},
+		{
 			name:    "negative max speakers fails",
 			env:     map[string]string{"TRANSCRIPTION_API_KEY": "k", "TRANSCRIPTION_MAX_SPEAKERS": "-1"},
 			wantErr: true,

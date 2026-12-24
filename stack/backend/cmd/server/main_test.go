@@ -4,7 +4,10 @@ import (
 	"context"
 	"io"
 	"log/slog"
+	"net/http"
+	"net/http/httptest"
 	"slices"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -126,4 +129,23 @@ func TestBuildRouterWebSearchKeyOptional(t *testing.T) {
 			t.Fatal("a malformed WEBSEARCH_TIMEOUT should fail fast")
 		}
 	})
+}
+
+func TestLiveStreamUsesTheLocalTranscriberWhenConfigured(t *testing.T) {
+	t.Parallel()
+
+	var contacted atomic.Bool
+	localTranscriber := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		contacted.Store(true)
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	t.Cleanup(localTranscriber.Close)
+
+	stream := liveStream(config.Transcription{LocalURL: localTranscriber.URL}, domain.LocaleFrench, slog.New(slog.DiscardHandler))
+	if _, err := stream.StreamSegments(t.Context(), nil); err == nil {
+		t.Error("StreamSegments succeeded although the transcriber refused the connection")
+	}
+	if !contacted.Load() {
+		t.Error("the local transcriber was not contacted")
+	}
 }
