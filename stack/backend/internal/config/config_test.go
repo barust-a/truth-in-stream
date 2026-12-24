@@ -98,7 +98,17 @@ func TestLoadTranscription(t *testing.T) {
 		{
 			name: "local transcriber needs no api key",
 			env:  map[string]string{"TRANSCRIPTION_API_KEY": "", "TRANSCRIPTION_LOCAL_URL": "ws://transcriber:8090", "TRANSCRIPTION_MAX_SPEAKERS": "3"},
-			want: Transcription{LocalURL: "ws://transcriber:8090", Model: "parakeet-tdt-0.6b-v3", MaxSpeakers: 3},
+			want: Transcription{LocalURL: "ws://transcriber:8090", Model: "parakeet-tdt-0.6b-ultra", MaxSpeakers: 3},
+		},
+		{
+			name:    "local transcriber address without a scheme fails",
+			env:     map[string]string{"TRANSCRIPTION_LOCAL_URL": "transcriber:8090"},
+			wantErr: true,
+		},
+		{
+			name:    "local transcriber address with a trailing space fails",
+			env:     map[string]string{"TRANSCRIPTION_LOCAL_URL": "ws://transcriber:8090 "},
+			wantErr: true,
 		},
 		{
 			name:    "negative max speakers fails",

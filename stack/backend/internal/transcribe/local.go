@@ -32,7 +32,7 @@ func (c localCaption) event() TranscriptEvent {
 }
 
 // LocalConfig configures a LocalClient. MaxSpeakers, when positive, caps how
-// many distinct voices a session may label.
+// many distinct voices a session may label. Logger defaults to slog.Default.
 type LocalConfig struct {
 	URL         string
 	MaxSpeakers int
@@ -47,6 +47,9 @@ type LocalClient struct {
 
 // NewLocal builds a LocalClient from cfg.
 func NewLocal(cfg LocalConfig) *LocalClient {
+	if cfg.Logger == nil {
+		cfg.Logger = slog.Default()
+	}
 	return &LocalClient{cfg: cfg}
 }
 

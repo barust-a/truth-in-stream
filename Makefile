@@ -118,7 +118,7 @@ up: ## Bring up the full stack: Postgres+pgvector, migrate, backend, frontend, a
 	@sh scripts/doctor.sh --quiet
 	$(COMPOSE) up --build
 
-up-local-transcription: ## Same as `make up`, but speech is transcribed on this machine instead of by AssemblyAI. No transcription key needed; the first run downloads about 550 MB of models
+up-local-transcription: ## Same as `make up`, but speech is transcribed on this machine instead of by AssemblyAI. No transcription key needed; the first run downloads about 520 MB of models
 	@sh scripts/doctor.sh --quiet
 	TRANSCRIPTION_LOCAL_URL=ws://transcriber:8090 $(COMPOSE) --profile local-transcription up --build
 

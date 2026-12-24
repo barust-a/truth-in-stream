@@ -21,12 +21,8 @@ class ScriptedSpeechModel:
         stream.result = self._results.pop(0)
 
 
-def words(text):
-    return SimpleNamespace(text=text, timestamps=[0.5], durations=[1])
-
-
-def transcribe(*results, seconds=2):
-    speech = AudioSpan(start_seconds=10, samples=silence(seconds))
+def transcribe(*results):
+    speech = AudioSpan(start_seconds=10, samples=silence(2))
     return SpeechRecognizer(ScriptedSpeechModel(*results)).transcribe(speech)
 
 
@@ -44,15 +40,3 @@ class SpeechRecognizerTest(unittest.TestCase):
 
     def test_silence_gives_no_transcript(self):
         self.assertIsNone(transcribe(NOTHING_RECOGNIZED, NOTHING_RECOGNIZED))
-
-    def test_long_speech_is_heard_in_short_pieces_and_joined(self):
-        transcript = transcribe(words("Il y a la taxe."), words("carbone qui pèse."), words("Et puis la dette."), seconds=9)
-
-        self.assertEqual(transcript.text, "Il y a la taxe carbone qui pèse. Et puis la dette.")
-        self.assertEqual(transcript.start_seconds, 10.5)
-        self.assertGreater(transcript.end_seconds, 17)
-
-    def test_a_piece_without_words_is_skipped(self):
-        transcript = transcribe(words("Oui."), NOTHING_RECOGNIZED, NOTHING_RECOGNIZED, seconds=6)
-
-        self.assertEqual(transcript.text, "Oui.")

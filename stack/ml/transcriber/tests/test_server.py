@@ -1,6 +1,9 @@
 import asyncio
 import json
+import threading
+import time
 import unittest
+import urllib.request
 
 from websockets.asyncio.client import connect
 from websockets.exceptions import InvalidStatus
@@ -32,6 +35,28 @@ class ByteCountingModels:
     def open_session(self, max_speakers):
         self.max_speakers = max_speakers
         return ByteCountingSession()
+
+
+class SlowSession:
+    """Says whether another session was transcribing at the same moment."""
+
+    def __init__(self, models_in_use):
+        self._models_in_use = models_in_use
+
+    def finish(self):
+        alone = self._models_in_use.acquire(blocking=False)
+        time.sleep(0.05)
+        if alone:
+            self._models_in_use.release()
+        return [caption("alone" if alone else "together", final=True)]
+
+
+class SlowModels:
+    def __init__(self):
+        self._in_use = threading.Lock()
+
+    def open_session(self, max_speakers):
+        return SlowSession(self._in_use)
 
 
 class TranscriptionServerTest(unittest.IsolatedAsyncioTestCase):
@@ -68,15 +93,35 @@ class TranscriptionServerTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.models.max_speakers, 4)
 
     async def test_survives_a_client_that_leaves_abruptly(self):
-        async with connect(self.url) as connection:
-            await connection.send(bytes(100))
-            connection.transport.abort()
+        with self.assertNoLogs(level="ERROR"):
+            async with connect(self.url) as connection:
+                await connection.send(bytes(100))
+                connection.transport.abort()
 
-        async with connect(self.url) as next_connection:
-            await next_connection.send("end")
-            captions = [json.loads(message) async for message in next_connection]
+            async with connect(self.url) as next_connection:
+                await next_connection.send("end")
+                captions = [json.loads(message) async for message in next_connection]
 
         self.assertEqual(captions[-1]["text"], "0 octets")
+
+    async def test_sessions_take_turns(self):
+        server = await self.enterAsyncContext(listen(SlowModels(), "127.0.0.1", 0))
+        url = f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
+
+        async def last_caption():
+            async with connect(url) as connection:
+                await connection.send("end")
+                return json.loads(await connection.recv())["text"]
+
+        self.assertEqual(await asyncio.gather(*[last_caption() for _ in range(3)]), ["alone"] * 3)
+
+    async def test_answers_the_health_check(self):
+        health_url = self.url.replace("ws://", "http://") + "healthz"
+
+        response = await asyncio.to_thread(urllib.request.urlopen, health_url, timeout=5)
+
+        self.assertEqual(response.status, 200)
+        response.close()
 
     async def test_transcribes_nothing_while_no_audio_arrives(self):
         async with connect(self.url) as connection:

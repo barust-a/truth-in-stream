@@ -3,7 +3,6 @@ import unittest
 import numpy as np
 
 from transcriber.audio import sample_count
-from transcriber.endless_speech import LATEST_CUT_SECONDS
 from transcriber.utterance_splitter import (
     SILENCE_KEPT_BEFORE_SPEECH_SECONDS,
     UtteranceSplitter,
@@ -65,11 +64,12 @@ class UtteranceSplitterTest(unittest.TestCase):
         self.assertAlmostEqual(self.splitter.utterance_in_progress().end_seconds, 15)
 
     def test_never_cuts_in_a_pause_that_has_just_started(self):
-        speech, start_of_a_pause = sound(14.6, loudness=0.5), sound(0.4, loudness=0.15)
+        speech_seconds = 14.6
+        speech, start_of_a_pause = sound(speech_seconds, loudness=0.5), sound(0.4, loudness=0.15)
 
         [utterance] = self.splitter.split(np.concatenate([speech, start_of_a_pause]))
 
-        self.assertLess(utterance.end_seconds, LATEST_CUT_SECONDS)
+        self.assertLess(utterance.end_seconds, speech_seconds)
 
     def test_audio_arriving_in_tiny_frames_is_split_the_same_way(self):
         audio = np.concatenate([sound(2, loudness=0.5), sound(1, loudness=0)])

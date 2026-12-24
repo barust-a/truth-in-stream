@@ -9,7 +9,7 @@ From the repository root:
 
     make up-local-transcription
 
-The first run downloads about 550 MB of models into the Docker image. To make it
+The first run downloads about 520 MB of models into the Docker image. To make it
 permanent, see `TRANSCRIPTION_LOCAL_URL` in `.env.example`.
 
 ## How it works
@@ -18,7 +18,7 @@ One WebSocket connection is one session. Audio goes through four steps:
 
     audio -> UtteranceSplitter   cuts at the pauses (Silero)
           -> SpeakerSeparator    cuts where the voice changes (pyannote)
-          -> SpeechRecognizer    writes the words, 5 s at a time (Parakeet)
+          -> SpeechRecognizer    writes the words (Parakeet)
           -> KnownVoices         says which speaker it was (WeSpeaker)
           -> captions
 
@@ -36,12 +36,20 @@ finished utterance holds no words, no final caption follows its draft.
 
 ## Why these models
 
-Compared on 40 sentences of the FLEURS French test set, 4 cloud CPU cores:
+Compared on 16 minutes of the 2022 Macron - Le Pen debate, cut into captions as
+the service does, on 4 CPU cores of a Mac. YouTube's automatic subtitles serve as
+the reference; they are themselves imperfect.
 
-| Model | Wrong words | Computing time per second of audio |
-|---|---|---|
-| Parakeet TDT 0.6B v3, int8 | 5.7 % | 0.06 s |
-| Whisper large-v3-turbo, int8 | 7.2 % | 0.28 s |
+| Model, int8 | Words that differ | Speaking time with English words | Computing time per second of audio |
+|---|---|---|---|
+| Cohere Transcribe 2.0 Nano | 7 % | 0 % | 0.04 s |
+| Parakeet TDT 0.6B Ultra | 8 % | 0 % | 0.02 s |
+| Whisper large-v3-turbo | 10 % | 0 % | 0.33 s |
+| Parakeet TDT 0.6B v3 | 34 % | 48 % | 0.02 s |
+
+Parakeet Ultra is Moondream's retrained version of NVIDIA's Parakeet v3. Cohere's
+model can be told to write French, but needs a sherpa-onnx newer than 2.0.4, the
+latest release, and does not say when each word was spoken.
 
 A live session costs about ten times more than this single pass, because the
 unfinished utterance is transcribed again every half second. A busy machine
@@ -51,23 +59,20 @@ Parakeet also times what it hears, and is fast enough without a GPU,
 which Docker cannot reach on a Mac.
 
 A separate service rather than a library inside the backend, unlike the small
-local classifiers: the models take 1.2 GB of memory and native libraries, and the
+local classifiers: the models take 1.5 GB of memory and native libraries, and the
 backend already talks to its transcriber over a WebSocket.
 
 ## Limits
 
-- On 16 minutes of the 2022 Macron - Le Pen debate, 13 % of the words differ from
-  YouTube's automatic subtitles, themselves imperfect. Two people talking at the
-  same time are not transcribed separately.
+- Two people talking at the same time are not transcribed separately.
 - Nearly inaudible speech is taken for silence.
 - A new speaker whose first reply lasts under 1.5 s stays without a label until
   they speak longer: so short, a known voice often sounds like a new one.
   As with AssemblyAI, the backend attaches words without a label to the
   neighbouring speaker.
-- The language is detected, not imposed, and the model drifts into English in long
-  extracts. So it hears 5 s at a time at most: on the same debate, captions holding
-  English words went from 50 % of the speaking time to 6 %. A very short extract, or
-  a draft, may still come out in English.
+- The language is detected, not imposed. On that debate no finished caption holds
+  English words, but over 7 minutes at live speed 2 drafts out of 525 did, for
+  example "And moi je veux". Another recording may do worse.
 
 ## Test it
 
@@ -79,4 +84,5 @@ Without Docker or the models, from this directory, the logic alone:
 
 ## Model licenses
 
-Parakeet and WeSpeaker: CC-BY-4.0. Silero and pyannote segmentation: MIT.
+Parakeet Ultra (Moondream, from NVIDIA's Parakeet v3) and WeSpeaker:
+CC-BY-4.0. Silero and pyannote segmentation: MIT.

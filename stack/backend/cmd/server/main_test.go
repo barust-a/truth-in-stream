@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
-	"sync/atomic"
 	"testing"
 	"time"
 
@@ -134,18 +133,23 @@ func TestBuildRouterWebSearchKeyOptional(t *testing.T) {
 func TestLiveStreamUsesTheLocalTranscriberWhenConfigured(t *testing.T) {
 	t.Parallel()
 
-	var contacted atomic.Bool
-	localTranscriber := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		contacted.Store(true)
+	askedFor := make(chan string, 1)
+	localTranscriber := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		askedFor <- r.URL.RawQuery
 		w.WriteHeader(http.StatusServiceUnavailable)
 	}))
 	t.Cleanup(localTranscriber.Close)
 
-	stream := liveStream(config.Transcription{LocalURL: localTranscriber.URL}, domain.LocaleFrench, slog.New(slog.DiscardHandler))
+	stream := liveStream(config.Transcription{LocalURL: localTranscriber.URL, MaxSpeakers: 3}, domain.LocaleFrench, slog.New(slog.DiscardHandler))
 	if _, err := stream.StreamSegments(t.Context(), nil); err == nil {
 		t.Error("StreamSegments succeeded although the transcriber refused the connection")
 	}
-	if !contacted.Load() {
+	select {
+	case query := <-askedFor:
+		if query != "max_speakers=3" {
+			t.Errorf("the local transcriber was asked for %q, want max_speakers=3", query)
+		}
+	default:
 		t.Error("the local transcriber was not contacted")
 	}
 }

@@ -32,7 +32,7 @@ const defaultTranscriptionModel = "u3-rt-pro"
 
 // localTranscriptionModel is the model the local transcriber image ships
 // (stack/ml/transcriber/Dockerfile). It is recorded on stored analyses.
-const localTranscriptionModel = "parakeet-tdt-0.6b-v3"
+const localTranscriptionModel = "parakeet-tdt-0.6b-ultra"
 
 // defaultDemoMediaDir is where the server reads and serves the bundled demo
 // clip from, relative to the working directory.
@@ -228,6 +228,9 @@ type Transcription struct {
 	MaxSpeakers int
 }
 
+// localTranscriberURLPattern is the shape of TRANSCRIPTION_LOCAL_URL.
+var localTranscriberURLPattern = regexp.MustCompile(`^wss?://[\w.-]+(:\d+)?$`)
+
 // LoadTranscription reads the transcription configuration from the environment.
 // TRANSCRIPTION_LOCAL_URL selects the local transcriber. Without it,
 // TRANSCRIPTION_API_KEY is required and TRANSCRIPTION_MODEL defaults to
@@ -238,6 +241,9 @@ func LoadTranscription() (Transcription, error) {
 		return Transcription{}, err
 	}
 	if localURL := getenv("TRANSCRIPTION_LOCAL_URL", ""); localURL != "" {
+		if !localTranscriberURLPattern.MatchString(localURL) {
+			return Transcription{}, fmt.Errorf("config: TRANSCRIPTION_LOCAL_URL %q must look like ws://host:port, without a path", localURL)
+		}
 		return Transcription{LocalURL: localURL, Model: localTranscriptionModel, MaxSpeakers: maxSpeakers}, nil
 	}
 	apiKey, err := requireEnv("TRANSCRIPTION_API_KEY")
