@@ -8,8 +8,8 @@ import (
 
 // minPairSimilarity is the similarity under which a statement is left unmatched
 // rather than paired with a claim about something else. It was chosen on the
-// sentences of TestPairStatementsOnRealSpeech.
-const minPairSimilarity = 0.35
+// sentences of TestPairStatementsOnRealSpeech, which pass from 0.41 to 0.43.
+const minPairSimilarity = 0.42
 
 // MediaPair is a statement the media checked and the app claim that repeats it,
 // nil when none is close enough. IsManual tells that a person chose the claim.
@@ -60,10 +60,7 @@ func allTexts(statements []MediaStatement, claims []AppClaim) []string {
 		texts = append(texts, statement.Text)
 	}
 	for _, claim := range claims {
-		if claim.Quote != "" {
-			texts = append(texts, claim.Quote)
-		}
-		texts = append(texts, claim.Text)
+		texts = append(texts, claim.Quote, claim.Text)
 	}
 	return texts
 }

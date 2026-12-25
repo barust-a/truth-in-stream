@@ -11,6 +11,13 @@ type spokenSentence struct {
 	StatementID string `json:"statement_id"`
 	Speaker     string `json:"speaker"`
 	Text        string `json:"text"`
+	// AppClaims are what the app makes of the sentence. A claim can say something
+	// else than the statement the sentence voices.
+	AppClaims []struct {
+		StatementID string `json:"statement_id"`
+		Text        string `json:"text"`
+		Quote       string `json:"quote"`
+	} `json:"app_claims"`
 }
 
 func loadSpokenSentences(t *testing.T) []spokenSentence {
@@ -25,34 +32,47 @@ func loadSpokenSentences(t *testing.T) []spokenSentence {
 }
 
 // TestPairStatementsOnRealSpeech pairs sentences of the debate's official
-// transcript with the statements the media checked. It guards
-// minPairSimilarity: no sentence may be paired with the wrong statement, and
-// most of the sentences that were checked must be found.
+// transcript, then the claims the app drew from them, with the statements the
+// media checked. It guards minPairSimilarity: nothing may be paired with the
+// wrong statement, and most of what was checked must be found.
 func TestPairStatementsOnRealSpeech(t *testing.T) {
 	t.Parallel()
-	const minFound = 18
 	sentences := loadSpokenSentences(t)
-	claims := make([]AppClaim, 0, len(sentences))
+	spoken := make([]AppClaim, 0, len(sentences))
+	var reworded []AppClaim
 	for _, sentence := range sentences {
-		claims = append(claims, AppClaim{ID: sentence.StatementID, Speaker: sentence.Speaker, Quote: sentence.Text})
-	}
-
-	pairs, err := PairStatements(loadDebate2022(t), claims, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	found := 0
-	for _, pair := range pairs {
-		if pair.Claim == nil {
-			continue
+		spoken = append(spoken, AppClaim{ID: sentence.StatementID, Speaker: sentence.Speaker, Quote: sentence.Text})
+		for _, claim := range sentence.AppClaims {
+			reworded = append(reworded, AppClaim{ID: claim.StatementID, Speaker: sentence.Speaker, Text: claim.Text, Quote: claim.Quote})
 		}
-		if pair.Claim.ID != pair.Statement.ID {
-			t.Errorf("statement %q paired with %q", pair.Statement.ID, pair.Claim.Quote)
-		}
-		found++
 	}
-	if found < minFound {
-		t.Errorf("found %d checked sentences, want at least %d", found, minFound)
+	for name, tt := range map[string]struct {
+		claims   []AppClaim
+		minFound int
+	}{
+		"as spoken":           {spoken, 18},
+		"as the app words it": {reworded, 7},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			pairs, err := PairStatements(loadDebate2022(t), tt.claims, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			found := 0
+			for _, pair := range pairs {
+				if pair.Claim == nil {
+					continue
+				}
+				if pair.Claim.ID != pair.Statement.ID {
+					t.Errorf("statement %q paired with %q", pair.Statement.ID, pair.Claim.Quote)
+				}
+				found++
+			}
+			if found < tt.minFound {
+				t.Errorf("found %d checked statements, want at least %d", found, tt.minFound)
+			}
+		})
 	}
 }
 

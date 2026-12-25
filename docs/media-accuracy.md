@@ -31,7 +31,11 @@ the other 4, or disagree on them, so they are left out of the score.
    ```
 
 4. Read the pairs listed under the figures. Each claim is shown in the app's words, then as it was
-   said: a statement is paired with the claim closest to it in either form. Look for:
+   said: a statement is paired with the claim closest to it in either form. On the sentences of the
+   2022 debate used to set the threshold, 18 of the 21 checked statements are found from the
+   speaker's words, and 7 of the 10 that the app's own claims repeat. None is paired wrongly there,
+   by a small margin: a slightly lower threshold pairs "la taxe carbone a fait augmenter le prix de
+   l'essence" with "vous avez fait le choix de mettre en place la taxe carbone". Look for:
    - **a claim that says the opposite** ("a baissé" for "a augmenté"): pairing compares words, and
      such a pair inverts the result;
    - **a claim about another figure, year or subject** on the same topic, which happens mostly when
