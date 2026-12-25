@@ -36,10 +36,12 @@ func (c *RecapCounts) add(o RecapCounts) {
 
 // RecapStatement is one judged statement as the report prints it. Quote is
 // verbatim transcript text; Sources are the citations behind the verdict.
+// Corrected marks a verdict a human set in place of the pipeline's.
 type RecapStatement struct {
 	ClaimID   string
 	At        time.Duration
 	Verdict   string
+	Corrected bool
 	Flags     []string
 	Quote     string
 	Rationale string
@@ -296,6 +298,7 @@ func terminalClaims(events []LiveEvent) []recapClaim {
 			}
 			if v := ev.Verdict; v != nil {
 				claim.statement.Verdict = v.Verdict
+				claim.statement.Corrected = ev.IsHuman()
 				claim.statement.Flags = v.Flags
 				claim.statement.Rationale = v.Rationale
 				claim.statement.Sources = citedSources(v.Citations)
