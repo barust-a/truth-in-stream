@@ -11,8 +11,8 @@ import (
 
 // AppClaim is one claim the app detected in a video, with its final verdict and
 // the evidence it cites. Quote is what the speaker said, empty when the app did not
-// find it in the speech, and Text the app's own wording of it. Verdict is empty when the check failed or never ran,
-// and Speaker is empty when the voice was not named.
+// find it in the speech, and Text the app's own wording of it. Verdict is empty when
+// the check failed or never ran, and Speaker is empty when the voice was not named.
 type AppClaim struct {
 	ID       string
 	Speaker  string

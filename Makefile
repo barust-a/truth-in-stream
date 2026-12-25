@@ -210,7 +210,7 @@ eval: ## Run the French political retrieval eval gate (VER-191): score the deter
 	cd stack/backend && $(GO) run ./cmd/eval
 
 media-check: ## Compare the app's verdicts on a real debate with published media fact-checks. ANALYSIS=<saved GET /api/videos/{id}/analysis>, optional PAIRS= and REFERENCE=, all absolute paths. Offline; see docs/media-accuracy.md
-	cd stack/backend && $(GO) run ./cmd/mediacheck -analysis "$(ANALYSIS)" $(if $(PAIRS),-pairs "$(PAIRS)") $(if $(REFERENCE),-reference "$(REFERENCE)")
+	cd stack/backend && $(GO) run ./cmd/mediacheck -analysis "$(or $(ANALYSIS),$(error media-check needs ANALYSIS=<absolute path of a saved analysis>))" $(if $(PAIRS),-pairs "$(PAIRS)") $(if $(REFERENCE),-reference "$(REFERENCE)")
 
 crawl-workers: ## Start N category-crawl consumers that drain the crawl queue into live evidence_chunks (CRAWLWORKER_REPLICAS=2, overridable). Run `make crawl` afterwards to fill the queue; the running fleet drains it. Paid worker, opt-in (wiki profile)
 	$(COMPOSE) --profile wiki up --scale crawlworker=$(CRAWLWORKER_REPLICAS) rabbitmq crawlworker

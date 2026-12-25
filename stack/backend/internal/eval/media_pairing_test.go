@@ -73,6 +73,20 @@ func TestPairStatementsReadsQuoteAndText(t *testing.T) {
 	}
 }
 
+func TestPairStatementsWeighsTheWordsOfTheText(t *testing.T) {
+	t.Parallel()
+	reference := MediaReference{Statements: []MediaStatement{ratedStatement("taxe", "la taxe carbone", "faux")}}
+	other := AppClaim{Speaker: lePen, Text: "la taxe foncière finance les hôpitaux publics bretons depuis janvier"}
+
+	pairs, err := PairStatements(reference, []AppClaim{other}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pairs[0].Claim != nil {
+		t.Error("a claim about another tax is paired with the statement")
+	}
+}
+
 func TestPairStatementsRespectsSpeaker(t *testing.T) {
 	t.Parallel()
 	reference := MediaReference{Statements: []MediaStatement{ratedStatement("taxe", "la taxe carbone", "faux")}}

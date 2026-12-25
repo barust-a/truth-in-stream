@@ -47,7 +47,7 @@ func TestFormatMediaReport(t *testing.T) {
 		{Statement: ratedStatement("disagrees-on-truth", "e", "vrai"), Claim: claimJudged("c5", verify.VerdictDisputed, insee)},
 		{Statement: ratedStatement("missed", "d", "faux"), Claim: nil},
 	}
-	claims := []AppClaim{{ID: "c1", Text: "app wording"}, {ID: "c4", Speaker: "Mme Le Pen", Text: "other wording"}}
+	claims := []AppClaim{{ID: "c1", Text: "app wording"}, {ID: "c4", Speaker: "Mme Le Pen", Quote: "spoken words", Text: "other wording"}}
 	reference := MediaReference{Debate: "Débat", Date: "2022-04-20"}
 	for _, pair := range pairs {
 		reference.Statements = append(reference.Statements, pair.Statement)
@@ -64,7 +64,7 @@ func TestFormatMediaReport(t *testing.T) {
 		"  cites the curated corpus or one of these outlets\n\n[agrees-from-outlet]",
 		"  cites the curated corpus or one of these outlets\n\n[disagrees]",
 		"  app: [c1] unnamed voice: app wording (credible)\n  cites: https://www.insee.fr/1",
-		"Claims paired with no statement, among them those of a voice unnamed or named differently:\n  [c4] Mme Le Pen: other wording (no verdict)\n",
+		"Claims paired with no statement, among them those of a voice unnamed or named differently:\n  [c4] Mme Le Pen: other wording (no verdict); said: \"spoken words\"\n",
 	} {
 		if count := strings.Count(report, want); count != 1 {
 			t.Errorf("report says %q %d times, want once:\n%s", want, count, report)

@@ -60,7 +60,10 @@ func allTexts(statements []MediaStatement, claims []AppClaim) []string {
 		texts = append(texts, statement.Text)
 	}
 	for _, claim := range claims {
-		texts = append(texts, claim.Quote, claim.Text)
+		if claim.Quote != "" {
+			texts = append(texts, claim.Quote)
+		}
+		texts = append(texts, claim.Text)
 	}
 	return texts
 }
@@ -87,8 +90,8 @@ func findClaim(claims []AppClaim, id string) *AppClaim {
 }
 
 // closestClaim returns the claim of the statement's speaker most similar to it, as
-// spoken or as reworded, or nil when none is similar enough. An unnamed voice is never paired: it may be
-// someone answering the statement.
+// spoken or as reworded, or nil when none is similar enough. An unnamed voice is never
+// paired: it may be someone answering the statement.
 func closestClaim(statement MediaStatement, claims []AppClaim, rarity wordRarity) *AppClaim {
 	var closest *AppClaim
 	highest := minPairSimilarity

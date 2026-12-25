@@ -194,9 +194,14 @@ func countPairsPerClaim(pairs []MediaPair) map[string]int {
 	return counts
 }
 
-// describeClaim starts with the claim id, which a manual pair needs.
+// describeClaim starts with the claim id, which a manual pair needs, and gives both
+// texts that pairing reads.
 func describeClaim(claim AppClaim) string {
 	speaker := cmp.Or(claim.Speaker, "unnamed voice")
 	verdict := cmp.Or(claim.Verdict, "no verdict")
-	return fmt.Sprintf("[%s] %s: %s (%s)", claim.ID, speaker, claim.Text, verdict)
+	spoken := ""
+	if claim.Quote != "" {
+		spoken = fmt.Sprintf("; said: %q", claim.Quote)
+	}
+	return fmt.Sprintf("[%s] %s: %s (%s)%s", claim.ID, speaker, claim.Text, verdict, spoken)
 }
