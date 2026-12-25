@@ -139,8 +139,8 @@ func TestRouterE2EAcrossClaimTypes(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Retrieve: %v", err)
 		}
-		if len(out) != 1 || out[0].ID.Kind != source.KindStatsEurostat {
-			t.Fatalf("statistic did not route to the Eurostat stats: %+v", out)
+		if len(out) < 2 || out[0].ID.Kind != source.KindStatsEurostat || out[1].ID.Kind != source.KindWebSearch {
+			t.Fatalf("statistic was not answered by the Eurostat stats, then the web: %+v", out)
 		}
 		// A series, not a point: the fixture carries several observations, so the
 		// rendered passage must hold more than one period for the verifier to spot a
@@ -195,18 +195,16 @@ func TestRouterE2EAcrossClaimTypes(t *testing.T) {
 		roundTrip(t, out)
 	})
 
-	t.Run("thin authoritative result broadens to web", func(t *testing.T) {
-		// A statistic with no indicator hint: the stats pack returns nothing (thin), so
-		// the router broadens to the open-web fallback rather than giving up.
+	t.Run("statistic without an indicator is answered by the web", func(t *testing.T) {
 		out, err := router.Retrieve(t.Context(), "le chomage augmente partout", claimtype.Statistic, nil)
 		if err != nil {
 			t.Fatalf("Retrieve: %v", err)
 		}
 		if len(out) == 0 {
-			t.Fatalf("thin statistic did not broaden to web")
+			t.Fatalf("the web did not answer the statistic")
 		}
 		if out[0].ID.Kind != source.KindWebSearch {
-			t.Fatalf("thin statistic fallback was not web evidence: %q", out[0].ID.Kind)
+			t.Fatalf("the statistic was not answered by the web: %q", out[0].ID.Kind)
 		}
 		roundTrip(t, out)
 	})

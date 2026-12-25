@@ -7,38 +7,42 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/go-cmp/cmp"
+
 	"github.com/verovec/truth-in-stream/backend/internal/claimtype"
 	"github.com/verovec/truth-in-stream/backend/internal/domain"
 	"github.com/verovec/truth-in-stream/backend/internal/source"
 )
 
-// fakeClassifier returns the claim type keyed by claim text, defaulting to a
+// fakeClassifier returns the classification keyed by claim text, defaulting to a
 // verifiable type so an unmapped claim still routes, matching the real
 // classifier's degrade-to-DefaultType contract.
 type fakeClassifier struct {
-	byClaim map[string]claimtype.Type
+	byClaim map[string]claimtype.Classification
 }
 
-func (c fakeClassifier) Classify(_ context.Context, claim string) claimtype.Type {
-	if ct, ok := c.byClaim[claim]; ok {
-		return ct
+func (c fakeClassifier) Classify(_ context.Context, claim string) claimtype.Classification {
+	if classification, ok := c.byClaim[claim]; ok {
+		return classification
 	}
-	return claimtype.DefaultType
+	return claimtype.Classification{Type: claimtype.DefaultType}
 }
 
 // fakeRouterRetriever returns source evidence keyed by claim text and records the
-// claim types it was asked to route, so a test can assert routing happened.
+// claim types and hints it was asked to route, so a test can assert routing happened.
 type fakeRouterRetriever struct {
 	byClaim map[string][]source.Evidence
 	err     map[string]error
 
 	mu       sync.Mutex
 	routedCT []claimtype.Type
+	hints    []map[string]string
 }
 
-func (r *fakeRouterRetriever) Retrieve(_ context.Context, claim string, ct claimtype.Type, _ map[string]string) ([]source.Evidence, error) {
+func (r *fakeRouterRetriever) Retrieve(_ context.Context, claim string, ct claimtype.Type, hints map[string]string) ([]source.Evidence, error) {
 	r.mu.Lock()
 	r.routedCT = append(r.routedCT, ct)
+	r.hints = append(r.hints, hints)
 	r.mu.Unlock()
 	if err := r.err[claim]; err != nil {
 		return nil, err
@@ -150,7 +154,9 @@ func TestPoliticalPathEventLifecycleCarriesLiteralFlagsSource(t *testing.T) {
 	// No curated near-match: the curated matcher returns nothing, so the claim takes
 	// the routed political verify path rather than a fast borrow.
 	matcher := liveMatcher{matches: map[string][]domain.SegmentMatch{}}
-	classifier := fakeClassifier{byClaim: map[string]claimtype.Type{unit: claimtype.Statistic}}
+	classifier := fakeClassifier{byClaim: map[string]claimtype.Classification{
+		unit: {Type: claimtype.Statistic, Indicator: "taux de chômage", Country: "Italie"},
+	}}
 	router := &fakeRouterRetriever{byClaim: map[string][]source.Evidence{
 		unit: {srcEvidence(source.KindStatsEurostat, "CHOMAGE-T", "le taux de chômage est passé de 7,5% à 7,3% sur un an")},
 	}}
@@ -214,6 +220,11 @@ func TestPoliticalPathEventLifecycleCarriesLiteralFlagsSource(t *testing.T) {
 	if routed := router.routed(); len(routed) != 1 || routed[0] != claimtype.Statistic {
 		t.Fatalf("routed types = %v, want [statistic]", routed)
 	}
+	// So did the official statistic it named.
+	wantHints := []map[string]string{{source.HintIndicator: "taux de chômage", source.HintCountry: "Italie"}}
+	if diff := cmp.Diff(wantHints, router.hints); diff != "" {
+		t.Errorf("hints mismatch (-want +got):\n%s", diff)
+	}
 }
 
 // TestPoliticalPathTerminalGateUpgradesWeakVerdict proves the terminal gate now
@@ -227,7 +238,7 @@ func TestPoliticalPathTerminalGateUpgradesWeakVerdict(t *testing.T) {
 	unit := "l'immigration a fait exploser la délinquance."
 	stream := &fakeSegmentStream{transcripts: finalize(domain.Segment{Start: time.Second, End: 2 * time.Second, Text: unit, Speaker: "A"})}
 	matcher := liveMatcher{matches: map[string][]domain.SegmentMatch{}}
-	classifier := fakeClassifier{byClaim: map[string]claimtype.Type{unit: claimtype.Statistic}}
+	classifier := fakeClassifier{byClaim: map[string]claimtype.Classification{unit: {Type: claimtype.Statistic}}}
 	evID := source.NewEvidenceID(source.KindStatsEurostat, "DELINQ", 0).String()
 	router := &fakeRouterRetriever{byClaim: map[string][]source.Evidence{
 		unit: {srcEvidence(source.KindStatsEurostat, "DELINQ", "aucune corrélation établie entre immigration et délinquance")},

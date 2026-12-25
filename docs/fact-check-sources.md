@@ -87,10 +87,10 @@ Classify the claim's TYPE    -- statistic? voting record? quote? causal?
   v
 ROUTE to the right source    -- pick the authoritative source for that type
   |
-  |- Statistic         -> Eurostat (in memory)
+  |- Statistic/compare -> Eurostat (in memory) + Web search (Brave)
   |- Voting record     -> voting_records table (Assemblee / Senat)
   |- Attribution/quote -> Press search (Brave)
-  |- Causal/compare/?  -> Web search (Brave)
+  |- Causal/?          -> Web search (Brave)
   |- (thin results)    -> Web search fallback
   |
   v
@@ -168,18 +168,32 @@ similarity guess.
 ## 3. Eurostat fact-check (official statistics)
 
 **What it answers:** economic/demographic statistics of France, ten other countries
-and the EU ("unemployment was X%").
+and the EU ("unemployment was X%", "it is lower than in Germany").
 
 - **Where the data comes from:** the keyless Eurostat SDMX 2.1 API. **No database**: the
-  server keeps the figures in memory and reads them again every hour, so a claim never
+  server keeps the figures in memory and reads them again every day, so a claim never
   waits for them.
 - **Retrieval:** `internal/source/officialstats` reads the figures since 1996 of each indicator of
   `catalog.go`, with the client that the offline ingestion also uses
   (`internal/stats/eurostat`). `evidence_id = eurostat:{dataset}/{key}:{index}`.
 - **Into the verdict:** the verifier sees the **whole series**, not just one
   number, so it can catch cherry-picking (e.g. quoting a peak out of context).
-- **Adding an indicator:** add an entry to the catalog and check it against the live API:
-  `TEST_EUROSTAT_LIVE=1 go test -run Live -v ./internal/source/officialstats/`.
+- **How a claim reaches a series:** the call that classifies the claim
+  (`internal/claimtype`) also names the indicator that settles it and the country it
+  speaks of or compares France with, among those of `catalog.go` (unemployment, inflation,
+  growth, public debt, poverty, asylum applications, ...). The verifier gets the figures of
+  that country and of France; a second foreign country is left to the web. A claim about
+  anything narrower, such as "le chômage des seniors", gets none and is left to the web.
+- **Limits:** figures are yearly, and each passage names the last published year. Inflation is
+  the European harmonised index, sometimes higher than INSEE's. Provisional figures are not
+  marked as such. A causal claim ("the reform lowered unemployment") gets no official figure.
+  After a restart, claims are judged on the web alone until the first read finishes; a failed
+  read is tried again after five minutes, then less and less often, down to every hour.
+- **Adding an indicator:** add an entry to the catalog, which the classifier is offered at
+  once, and check it against the live API:
+  `TEST_EUROSTAT_LIVE=1 go test -run Live -v ./internal/source/officialstats/`. With
+  `TEST_CLASSIFIER_LIVE_MODEL=claude-haiku-4-5-20251001` and `ANTHROPIC_API_KEY`, the same
+  command checks that a model picks the right indicator, or none, for typical claims.
 
 ---
 
@@ -305,8 +319,9 @@ check time. The things named "Google" at *check* time:
 
 - **Gemini as LLM provider** (see section 4) — reads evidence, isn't a source.
 - **Web search**, which is **Brave Search**, not Google
-  (`internal/source/websearch/websearch.go`). It's the fallback for causal /
-  comparative / untyped claims and when a preferred source returns too little.
+  (`internal/source/websearch/websearch.go`). It answers causal and
+  untyped claims, runs next to the official series for statistic and comparative ones,
+  and is the fallback when a preferred source returns too little.
 - **Press/Attribution search**, also Brave
   (`internal/source/press/press.go`) — used to verify quotes ("X said Y").
 

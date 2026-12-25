@@ -394,7 +394,7 @@ func run(logger *slog.Logger) error {
 			}
 		}()
 	}
-	political, err := buildPoliticalConfig(ctx, verifyPathCfg, politicalCfg, pgStore, logger)
+	political, err := buildPoliticalConfig(ctx, verifyPathCfg, politicalCfg, newOfficialStats(http.DefaultTransport, logger), pgStore, logger)
 	if err != nil {
 		return err
 	}
@@ -1012,9 +1012,10 @@ func buildSecondPass(cfg config.FinalGate, locale domain.Locale) (*service.Secon
 // nil (so the verify path runs its credibility-only stage unchanged) when political
 // mode is not active on top of the verify path. The classifier and two-axis
 // verifier share the verify path's model and API key; the router is built over the
-// configured source packs with web search as the open-ended fallback, and the official
-// figures are kept up to date until ctx ends. The API key is never logged.
-func buildPoliticalConfig(ctx context.Context, verifyCfg config.VerifyPath, political config.Political, store *postgres.Store, logger *slog.Logger) (*service.PoliticalConfig, error) {
+// configured source packs with web search as the open-ended fallback. officialStats is
+// one of them: a goroutine keeps its figures up to date until ctx ends. The API key is
+// never logged.
+func buildPoliticalConfig(ctx context.Context, verifyCfg config.VerifyPath, political config.Political, officialStats *officialstats.Pack, store *postgres.Store, logger *slog.Logger) (*service.PoliticalConfig, error) {
 	if !political.Active(verifyCfg.Active()) {
 		return nil, nil
 	}
@@ -1024,6 +1025,8 @@ func buildPoliticalConfig(ctx context.Context, verifyCfg config.VerifyPath, poli
 		GeminiAPIKey:   verifyCfg.GeminiAPIKey,
 		DeepSeekAPIKey: verifyCfg.DeepSeekAPIKey,
 		Model:          verifyCfg.Model,
+		Indicators:     officialstats.Indicators(),
+		Countries:      officialstats.Countries(),
 	})
 	if err != nil {
 		return nil, err
@@ -1032,7 +1035,6 @@ func buildPoliticalConfig(ctx context.Context, verifyCfg config.VerifyPath, poli
 	if err != nil {
 		return nil, err
 	}
-	officialStats := buildOfficialStats(logger)
 	router, err := buildRouter(political, officialStats, store, logger)
 	if err != nil {
 		return nil, err
@@ -1048,10 +1050,9 @@ func buildPoliticalConfig(ctx context.Context, verifyCfg config.VerifyPath, poli
 	}, nil
 }
 
-// buildOfficialStats builds the pack of official figures. No claim waits for its requests: the
-// timeout, which applies to each attempt, limits how long a hanging one delays the next.
-func buildOfficialStats(logger *slog.Logger) *officialstats.Pack {
-	client := eurostat.New(eurostat.Config{HTTPClient: &http.Client{Timeout: 10 * time.Second}})
+// newOfficialStats returns the pack of official figures, which it reads through transport.
+func newOfficialStats(transport http.RoundTripper, logger *slog.Logger) *officialstats.Pack {
+	client := eurostat.New(eurostat.Config{HTTPClient: &http.Client{Transport: transport}})
 	return officialstats.New(client, logger)
 }
 
