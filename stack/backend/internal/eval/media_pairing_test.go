@@ -34,7 +34,7 @@ func TestPairStatementsOnRealSpeech(t *testing.T) {
 	sentences := loadSpokenSentences(t)
 	claims := make([]AppClaim, 0, len(sentences))
 	for _, sentence := range sentences {
-		claims = append(claims, AppClaim{ID: sentence.StatementID, Speaker: sentence.Speaker, Text: sentence.Text})
+		claims = append(claims, AppClaim{ID: sentence.StatementID, Speaker: sentence.Speaker, Quote: sentence.Text})
 	}
 
 	pairs, err := PairStatements(loadDebate2022(t), claims, nil)
@@ -47,12 +47,29 @@ func TestPairStatementsOnRealSpeech(t *testing.T) {
 			continue
 		}
 		if pair.Claim.ID != pair.Statement.ID {
-			t.Errorf("statement %q paired with %q", pair.Statement.ID, pair.Claim.Text)
+			t.Errorf("statement %q paired with %q", pair.Statement.ID, pair.Claim.Quote)
 		}
 		found++
 	}
 	if found < minFound {
 		t.Errorf("found %d checked sentences, want at least %d", found, minFound)
+	}
+}
+
+func TestPairStatementsReadsQuoteAndText(t *testing.T) {
+	t.Parallel()
+	reference := MediaReference{Statements: []MediaStatement{ratedStatement("taxe", "la taxe carbone", "faux")}}
+	for name, claim := range map[string]AppClaim{
+		"as spoken":  {Speaker: lePen, Quote: "la taxe carbone", Text: "cet impôt écologique"},
+		"as written": {Speaker: lePen, Text: "la taxe carbone"},
+	} {
+		pairs, err := PairStatements(reference, []AppClaim{claim}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if pairs[0].Claim == nil {
+			t.Errorf("%s: the claim is not paired", name)
+		}
 	}
 }
 

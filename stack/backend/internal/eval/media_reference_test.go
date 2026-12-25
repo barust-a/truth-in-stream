@@ -96,6 +96,10 @@ func TestMediaStatementValidateRejects(t *testing.T) {
 			statement: MediaStatement{ID: "s", Speaker: lePen, Text: "text", Checks: []PublishedCheck{{Outlet: "RTBF", Rating: "vrai"}}},
 			wantErr:   "without an outlet or a valid url",
 		},
+		"no outlet": {
+			statement: MediaStatement{ID: "s", Speaker: lePen, Text: "text", Checks: []PublishedCheck{{URL: "https://www.rtbf.be/1", Rating: "vrai"}}},
+			wantErr:   "without an outlet or a valid url",
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()

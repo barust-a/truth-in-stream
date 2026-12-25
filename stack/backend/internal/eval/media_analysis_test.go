@@ -18,7 +18,7 @@ func TestLoadAppClaims(t *testing.T) {
 			{"type": "subtitle", "id": "s1", "speaker": "A", "text": "La taxe carbone et le chômage."},
 			{"type": "subtitle", "id": "s2", "text": "Bien."},
 			{"type": "claims", "id": "u1", "segment_ids": ["s2", "s1"], "claims": [
-				{"claim_id": "c1", "text": "La taxe carbone"},
+				{"claim_id": "c1", "quote": "la taxe carbone", "text": "La taxe carbone"},
 				{"claim_id": "c2", "text": "Le chômage"}
 			]},
 			{"type": "claim_result", "claim_id": "c1", "status": "checking"},
@@ -33,7 +33,7 @@ func TestLoadAppClaims(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []AppClaim{
-		{ID: "c1", Speaker: lePen, Text: "La taxe carbone", Verdict: verify.VerdictDisputed, Evidence: []domain.SegmentMatch{{Kind: domain.MatchKindEvidence, EvidenceID: "insee:1"}}},
+		{ID: "c1", Speaker: lePen, Quote: "la taxe carbone", Text: "La taxe carbone", Verdict: verify.VerdictDisputed, Evidence: []domain.SegmentMatch{{Kind: domain.MatchKindEvidence, EvidenceID: "insee:1"}}},
 		{ID: "c2", Speaker: lePen, Text: "Le chômage"},
 	}
 	if diff := cmp.Diff(want, got); diff != "" {

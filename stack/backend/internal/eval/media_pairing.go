@@ -2,13 +2,13 @@ package eval
 
 import (
 	"fmt"
+	"math"
 	"slices"
 )
 
 // minPairSimilarity is the similarity under which a statement is left unmatched
 // rather than paired with a claim about something else. It was chosen on the
-// sentences of TestPairStatementsOnRealSpeech. The app rewords claims, which lowers
-// the similarity: review it on the first full analysis.
+// sentences of TestPairStatementsOnRealSpeech.
 const minPairSimilarity = 0.35
 
 // MediaPair is a statement the media checked and the app claim that repeats it,
@@ -55,12 +55,12 @@ func PairStatements(reference MediaReference, claims []AppClaim, manualPairs map
 }
 
 func allTexts(statements []MediaStatement, claims []AppClaim) []string {
-	texts := make([]string, 0, len(statements)+len(claims))
+	texts := make([]string, 0, len(statements)+2*len(claims))
 	for _, statement := range statements {
 		texts = append(texts, statement.Text)
 	}
 	for _, claim := range claims {
-		texts = append(texts, claim.Text)
+		texts = append(texts, claim.Quote, claim.Text)
 	}
 	return texts
 }
@@ -86,8 +86,8 @@ func findClaim(claims []AppClaim, id string) *AppClaim {
 	return nil
 }
 
-// closestClaim returns the claim of the statement's speaker most similar to it, or
-// nil when none is similar enough. An unnamed voice is never paired: it may be
+// closestClaim returns the claim of the statement's speaker most similar to it, as
+// spoken or as reworded, or nil when none is similar enough. An unnamed voice is never paired: it may be
 // someone answering the statement.
 func closestClaim(statement MediaStatement, claims []AppClaim, rarity wordRarity) *AppClaim {
 	var closest *AppClaim
@@ -97,7 +97,8 @@ func closestClaim(statement MediaStatement, claims []AppClaim, rarity wordRarity
 		if !isNameOf(claim.Speaker, statement.Speaker) {
 			continue
 		}
-		if similarity := rarity.similarity(statement.Text, claim.Text); similarity > highest {
+		similarity := max(rarity.similarity(statement.Text, claim.Quote), rarity.similarity(statement.Text, claim.Text))
+		if similarity > highest {
 			closest, highest = claim, similarity
 		}
 	}
@@ -113,4 +114,45 @@ func isNameOf(name, fullName string) bool {
 		}
 	}
 	return len(nameWords) > 0
+}
+
+// wordRarity weighs each word by how few texts use it, so that two texts are
+// close because they share "Touquet", not because they share "vous".
+type wordRarity map[string]float64
+
+func newWordRarity(texts []string) wordRarity {
+	textsUsing := make(map[string]float64)
+	for _, text := range texts {
+		for word := range distinctWords(text) {
+			textsUsing[word]++
+		}
+	}
+	rarity := make(wordRarity, len(textsUsing))
+	for word, count := range textsUsing {
+		rarity[word] = math.Log(1 + float64(len(texts))/count)
+	}
+	return rarity
+}
+
+// similarity is the cosine similarity of two texts' rarity-weighted words. It is
+// rounded because the last digits of a sum over a map change from run to run,
+// which would pick a random winner between two equally close claims.
+func (r wordRarity) similarity(a, b string) float64 {
+	return math.Round(cosine(r.weigh(a), r.weigh(b))*1e6) / 1e6
+}
+
+func (r wordRarity) weigh(text string) map[string]float64 {
+	weights := make(map[string]float64)
+	for word := range distinctWords(text) {
+		weights[word] = r[word]
+	}
+	return weights
+}
+
+func distinctWords(text string) map[string]bool {
+	words := make(map[string]bool)
+	for _, word := range tokenize(text) {
+		words[word] = true
+	}
+	return words
 }

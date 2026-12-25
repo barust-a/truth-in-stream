@@ -35,8 +35,8 @@ the other 4, or disagree on them, so they are left out of the score.
      such a pair inverts the result;
    - **a claim about another figure, year or subject** on the same topic, which happens mostly when
      the app missed the statement itself;
-   - **a statement without a matching claim**: the app may have missed it, or reworded it too much to
-     be recognised. Look for it in the last list, which holds the claims left alone, some because
+   - **a statement without a matching claim**: the app may have missed it, or the media may have
+     reworded it too much to be recognised. Look for it in the last list, which holds the claims left alone, some because
      their voice has no name, or not the one of the reference;
    - **a statement left undecided**, when the speaker said it twice and the app decided the other
      time;

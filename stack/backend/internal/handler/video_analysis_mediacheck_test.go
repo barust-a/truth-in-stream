@@ -21,6 +21,7 @@ func TestVideoAnalysisIsReadableByMediaCheck(t *testing.T) {
 	t.Parallel()
 	view := completedAnalysisView(time.Date(2026, 7, 17, 10, 0, 0, 0, time.UTC))
 	evidence := []domain.SegmentMatch{{Kind: domain.MatchKindEvidence, EvidenceID: "insee:chomage"}}
+	view.Events[1].Claims[0].Quote = "claim one as spoken"
 	view.Events[2].Verdict.Citations = evidence
 	speakers := &fakeVideoSpeakerService{speakers: []domain.VideoSpeaker{{Label: "A", Name: "Marine Le Pen"}}}
 	rec, req := analysisRequest(t)
@@ -38,7 +39,7 @@ func TestVideoAnalysisIsReadableByMediaCheck(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []eval.AppClaim{{
-		ID: "c1", Speaker: "Marine Le Pen", Text: "claim one",
+		ID: "c1", Speaker: "Marine Le Pen", Quote: "claim one as spoken", Text: "claim one",
 		Verdict: service.VerdictCredible, Evidence: evidence,
 	}}
 	if diff := cmp.Diff(want, got); diff != "" {

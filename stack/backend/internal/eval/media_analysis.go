@@ -10,11 +10,13 @@ import (
 )
 
 // AppClaim is one claim the app detected in a video, with its final verdict and
-// the evidence it cites. Verdict is empty when the check failed or never ran,
+// the evidence it cites. Quote is what the speaker said, empty when the app did not
+// find it in the speech, and Text the app's own wording of it. Verdict is empty when the check failed or never ran,
 // and Speaker is empty when the voice was not named.
 type AppClaim struct {
 	ID       string
 	Speaker  string
+	Quote    string
 	Text     string
 	Verdict  string
 	Evidence []domain.SegmentMatch
@@ -81,6 +83,7 @@ type analysisFrame struct {
 	SegmentIDs []string `json:"segment_ids"`
 	Claims     []struct {
 		ClaimID string `json:"claim_id"`
+		Quote   string `json:"quote"`
 		Text    string `json:"text"`
 	} `json:"claims"`
 
@@ -122,6 +125,7 @@ func (r analysisResponse) claims() []AppClaim {
 			claims = append(claims, AppClaim{
 				ID:       announced.ClaimID,
 				Speaker:  firstNamedSpeaker(frame.SegmentIDs, speakers),
+				Quote:    announced.Quote,
 				Text:     announced.Text,
 				Verdict:  result.Verdict,
 				Evidence: result.Matches,

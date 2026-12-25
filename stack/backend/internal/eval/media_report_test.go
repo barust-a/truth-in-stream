@@ -42,26 +42,32 @@ func TestFormatMediaReport(t *testing.T) {
 	pairs := []MediaPair{
 		{Statement: ratedStatement("agrees", "a", "vrai"), Claim: claimJudged("c1", verify.VerdictCredible, insee)},
 		{Statement: ratedStatement("agrees-from-corpus", "b", "faux"), Claim: claimJudged("c2", verify.VerdictDisputed, evidenceFrom(domain.MatchKindClaim, ""))},
+		{Statement: ratedStatement("agrees-from-outlet", "f", "faux"), Claim: claimJudged("c6", verify.VerdictDisputed, evidenceFrom(domain.MatchKindEvidence, "https://www.rtbf.be/other"))},
 		{Statement: ratedStatement("disagrees", "c", "faux"), Claim: claimJudged("c3", verify.VerdictCredible, insee)},
 		{Statement: ratedStatement("disagrees-on-truth", "e", "vrai"), Claim: claimJudged("c5", verify.VerdictDisputed, insee)},
 		{Statement: ratedStatement("missed", "d", "faux"), Claim: nil},
 	}
 	claims := []AppClaim{{ID: "c1", Text: "app wording"}, {ID: "c4", Speaker: "Mme Le Pen", Text: "other wording"}}
-	report := FormatMediaReport(MediaReference{Debate: "Débat", Date: "2022-04-20"}, pairs, claims)
+	reference := MediaReference{Debate: "Débat", Date: "2022-04-20"}
+	for _, pair := range pairs {
+		reference.Statements = append(reference.Statements, pair.Statement)
+	}
+	report := FormatMediaReport(reference, pairs, claims)
 	for _, want := range []string{
 		"WARNING: no claim comes from a voice named \"Marine Le Pen\"",
-		"5 statements checked by the media:",
+		"6 statements checked by the media:",
 		"  1 without a matching claim",
 		"  1 false, shown as credible",
-		"all verdicts: 2 of 4 (50.0%); always answering credible: 2 of 4",
+		"all verdicts: 3 of 5 (60.0%); always answering credible: 2 of 5",
 		"not citing the curated corpus or these outlets: 1 of 3 (33.3%); always answering credible: 2 of 3",
 		"[agrees-from-corpus] false, shown as disputed",
+		"  cites the curated corpus or one of these outlets\n\n[agrees-from-outlet]",
 		"  cites the curated corpus or one of these outlets\n\n[disagrees]",
 		"  app: [c1] unnamed voice: app wording (credible)\n  cites: https://www.insee.fr/1",
 		"Claims paired with no statement, among them those of a voice unnamed or named differently:\n  [c4] Mme Le Pen: other wording (no verdict)\n",
 	} {
-		if !strings.Contains(report, want) {
-			t.Errorf("report misses %q:\n%s", want, report)
+		if count := strings.Count(report, want); count != 1 {
+			t.Errorf("report says %q %d times, want once:\n%s", want, count, report)
 		}
 	}
 }
