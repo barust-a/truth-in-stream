@@ -275,7 +275,7 @@ func terminalClaims(events []LiveEvent) []recapClaim {
 			unitText := unitTranscript(ev, subtitles)
 			for _, c := range ev.Claims {
 				claim := at(c.ClaimID)
-				claim.speaker = ev.Segment.Speaker
+				claim.speaker = unitSpeaker(ev, subtitles)
 				claim.statement.At = ev.Segment.Start
 				if len(c.Spans) > 0 {
 					if seg, ok := subtitles[c.Spans[0].SegmentID]; ok {
@@ -303,6 +303,20 @@ func terminalClaims(events []LiveEvent) []recapClaim {
 		}
 	}
 	return claims
+}
+
+// unitSpeaker is the voice of a claims unit: its first member with a known
+// speaker, as in the live analysis, since a unit may open on an unlabelled one.
+func unitSpeaker(ev LiveEvent, subtitles map[string]domain.Segment) string {
+	if ev.Segment.Speaker != "" {
+		return ev.Segment.Speaker
+	}
+	for _, id := range ev.SegmentIDs {
+		if speaker := subtitles[id].Speaker; speaker != "" {
+			return speaker
+		}
+	}
+	return ""
 }
 
 // unitTranscript is the verbatim text of a claims unit: its member segments

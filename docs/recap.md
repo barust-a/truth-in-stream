@@ -36,7 +36,8 @@ nothing is stored.
   video's duration.
 - **Share** is a main speaker's part of the main speakers' total speaking time.
 - **Statements** are the claims the pipeline detected, each counted once at its final state. A
-  later verdict for the same claim replaces the earlier one. Four outcomes are counted and never
+  later verdict for the same claim replaces the earlier one. A claim belongs to the first
+  identified voice of the sentences it was read from. Four outcomes are counted and never
   folded together:
 
   | Outcome | Meaning |
